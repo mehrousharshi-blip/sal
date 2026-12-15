@@ -1,1 +1,650 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Birthday Surprise for Jaan 🎀</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Georgia,serif;
+ color:#934d70;
+ background:linear-gradient(135deg,#ffe8f1,#f2eaff,#e6f5ff);
+ min-height:100vh;
+ overflow-x:hidden;
+}
+button{
+ border:0;border-radius:30px;padding:13px 23px;
+ background:linear-gradient(120deg,#f5a4c5,#bba7ed);
+ color:white;font-weight:bold;font-size:15px;
+ cursor:pointer;box-shadow:0 5px 15px #d88bad55;
+ transition:.3s;
+}
+button:hover{transform:scale(1.05)}
+input{padding:12px;border:1px solid #efb9d0;border-radius:15px;text-align:center}
+#sky{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.balloon{
+ position:absolute;bottom:-100px;width:38px;height:50px;
+ border-radius:50%;opacity:.7;
+ animation:float 14s linear infinite;
+}
+.balloon:after{
+ content:"";position:absolute;top:49px;left:19px;
+ height:90px;border-left:1px solid #c58ca8;
+}
+@keyframes float{to{transform:translateY(-120vh) rotate(15deg)}}
+.spark{
+ position:absolute;animation:twinkle 2s infinite alternate;
+}
+@keyframes twinkle{to{opacity:1;transform:scale(1.5)}}
+#app{
+ position:relative;z-index:1;max-width:850px;
+ margin:auto;padding:20px 15px;
+}
+header{
+ display:flex;justify-content:space-between;
+ align-items:center;flex-wrap:wrap;gap:10px;
+ margin-bottom:15px;
+}
+.card{
+ background:#ffffffdf;backdrop-filter:blur(10px);
+ border:2px solid white;border-radius:28px;
+ padding:35px 20px;text-align:center;
+ min-height:540px;display:flex;
+ flex-direction:column;justify-content:center;
+ align-items:center;box-shadow:0 15px 45px #ad679022;
+ animation:appear .7s ease;
+}
+@keyframes appear{
+ from{opacity:0;transform:translateY(20px)}
+ to{opacity:1;transform:translateY(0)}
+}
+h1{font-size:clamp(35px,7vw,60px);color:#c65c91;margin:12px}
+h2{font-size:clamp(26px,5vw,40px);color:#c65c91}
+p{font-size:17px;line-height:1.7;max-width:620px}
+.kicker{letter-spacing:3px;font-size:12px;color:#b16c91}
+.actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:20px}
+.quiz{display:grid;gap:12px;width:min(100%,500px)}
+.quiz button{background:#fff;color:#a6537d;border:1px solid #efb9d0;box-shadow:none}
+.upload{
+ display:inline-block;padding:12px 17px;
+ border:1px dashed #d78aaf;border-radius:15px;
+ background:#fff2f8;margin:7px;cursor:pointer;
+}
+.upload input{display:none}
+.gallery{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+ gap:12px;width:100%;margin:20px 0;
+}
+.gallery img,.gallery video{
+ width:100%;height:160px;object-fit:cover;
+ border:4px solid white;border-radius:15px;
+}
+.puzzle{
+ display:grid;grid-template-columns:repeat(3,95px);
+ gap:5px;margin:20px auto;
+}
+.tile{
+ height:95px;border:2px solid white;border-radius:10px;
+ background-color:#f5c5dc;display:grid;place-items:center;
+ font-size:30px;cursor:pointer;overflow:hidden;
+}
+.tile.selected{outline:4px solid #bba7ed}
+.letter{
+ white-space:pre-line;text-align:left;line-height:1.9;
+ background:#fff4f9;padding:22px;border-radius:18px;
+ max-width:620px;
+}
+.progress{height:7px;background:#f5d4e4;width:100%;max-width:500px;border-radius:10px}
+.progress span{display:block;background:#e68eb6;height:100%;transition:.4s}
+.confetti{
+ position:fixed;top:-20px;width:9px;height:14px;
+ animation:fall 3s linear forwards;z-index:9;
+}
+@keyframes fall{to{transform:translateY(110vh) rotate(700deg);opacity:0}}
+footer{text-align:center;font-size:12px;margin:18px}
+@media(max-width:450px){
+ .card{padding:25px 13px;min-height:570px}
+ .puzzle{grid-template-columns:repeat(3,80px)}
+ .tile{height:80px}
+}
+</style>
+</head>
+
+<body>
+<div id="sky"></div>
+<div id="app">
+
+<header>
+ <b>✦ A LITTLE BIRTHDAY WORLD FOR JAAN ✦</b>
+ <div>
+  <button id="musicButton">♫ Add Song</button>
+  <input type="file" id="song" accept="audio/*" hidden>
+ </div>
+</header>
+
+<main class="card" id="screen"></main>
+
+<footer>Made with love, memories & friendship ♡</footer>
+</div>
+
+<script>
+// PERSONAL SETTINGS
+const BESTIE = "Jaan";
+const SECRET_CODE = "jaan123";
+
+// Add your own birthday date/password above.
+// Change the code to your chosen secret password.
+
+const screen=document.getElementById("screen");
+const sky=document.getElementById("sky");
+
+let audio=null;
+let photoURL=null;
+let memories=[];
+let selected=null;
+let pieces=[];
+
+// FLOATING BALLOONS AND STARS
+const colors=["#f6a8c8","#c6b5ef","#a8dced","#f8c7a9","#e6a7d0"];
+
+for(let i=0;i<18;i++){
+ let b=document.createElement("div");
+ b.className="balloon";
+ b.style.left=Math.random()*100+"%";
+ b.style.background=colors[i%colors.length];
+ b.style.animationDuration=(12+Math.random()*12)+"s";
+ b.style.animationDelay=(-Math.random()*15)+"s";
+ sky.appendChild(b);
+}
+for(let i=0;i<35;i++){
+ let s=document.createElement("div");
+ s.className="spark";
+ s.textContent=["✦","♡","✧","⋆"][i%4];
+ s.style.left=Math.random()*100+"%";
+ s.style.top=Math.random()*100+"%";
+ s.style.color=colors[i%colors.length];
+ s.style.animationDelay=Math.random()*3+"s";
+ sky.appendChild(s);
+}
+
+// GENERAL FUNCTIONS
+function page(html){
+ screen.innerHTML=html;
+ screen.style.animation="none";
+ void screen.offsetWidth;
+ screen.style.animation="appear .7s ease";
+}
+
+function confetti(){
+ for(let i=0;i<110;i++){
+  let c=document.createElement("div");
+  c.className="confetti";
+  c.style.left=Math.random()*100+"%";
+  c.style.background=colors[i%colors.length];
+  c.style.animationDelay=Math.random()+"s";
+  document.body.appendChild(c);
+  setTimeout(()=>c.remove(),4500);
+ }
+}
+
+// 1. SECRET CODE
+function start(){
+ page(`
+ <div class="kicker">A SECRET SURPRISE FOR YOU</div>
+ <div style="font-size:65px">🎀🎁🎈</div>
+ <h1>Hey Birthday Girl!</h1>
+ <p>Someone has prepared a magical little world just for you.</p>
+ <p>But first, you need to unlock it!</p>
+ <input id="password" placeholder="Enter secret code">
+ <div class="actions">
+  <button id="unlock">Unlock My Surprise ♡</button>
+ </div>
+ <p id="error">Hint: It's a special word between us!</p>
+ `);
+
+ document.getElementById("unlock").onclick=()=>{
+  let value=document.getElementById("password").value.trim();
+  if(value.toLowerCase()===SECRET_CODE.toLowerCase()){
+   quiz();
+  }else{
+   document.getElementById("error").textContent="Oops! Try again, birthday girl! 💗";
+  }
+ };
+}
+
+// 2. FRIENDSHIP QUIZ
+const questions=[
+ ["Who is more dramatic?",["Me 😂","You 😂","Both of us!"]],
+ ["Who laughs at random things?",["Me","You","Both!"]],
+ ["What is our favourite thing?",["Gossip","Taking pictures","Making memories"]],
+ ["Who gets angry first?",["Me","You","No comments 😂"]],
+ ["What makes our friendship special?",["Our jokes","Our memories","Everything!"]]
+];
+
+let q=0;
+
+function quiz(){
+ q=0;
+ showQuestion();
+}
+
+function showQuestion(){
+ if(q>=questions.length){
+  puzzleIntro();
+  return;
+ }
+
+ let item=questions[q];
+
+ page(`
+ <div class="kicker">LEVEL 02 · FRIENDSHIP QUIZ</div>
+ <h2>How Well Do You Know Us?</h2>
+ <div class="progress"><span style="width:${q/questions.length*100}%"></span></div>
+ <p>${item[0]}</p>
+ <div class="quiz">
+ ${item[1].map(a=>`<button class="answer">${a}</button>`).join("")}
+ </div>
+ <p>Question ${q+1} of ${questions.length}</p>
+ `);
+
+ document.querySelectorAll(".answer").forEach(btn=>{
+  btn.onclick=()=>{
+   btn.style.background="#f8d7e8";
+   q++;
+   setTimeout(showQuestion,650);
+  };
+ });
+}
+
+// 3. PHOTO PUZZLE
+function puzzleIntro(){
+ page(`
+ <div class="kicker">LEVEL 03 · PUZZLE TIME</div>
+ <div style="font-size:60px">🧩</div>
+ <h2>Let's Reveal Our Memory!</h2>
+ <p>Choose a picture of us. Then solve the puzzle to reveal our special memory.</p>
+ <label class="upload">＋ Choose Our Picture
+ <input id="puzzlePhoto" type="file" accept="image/*">
+ </label>
+ <p id="photoStatus">Upload your favourite picture together.</p>
+ <button id="puzzleStart">Start Puzzle ♡</button>
+ `);
+
+ document.getElementById("puzzlePhoto").onchange=e=>{
+  if(e.target.files[0]){
+   photoURL=URL.createObjectURL(e.target.files[0]);
+   document.getElementById("photoStatus").textContent="Picture ready! 💗";
+  }
+ };
+
+ document.getElementById("puzzleStart").onclick=()=>{
+  if(!photoURL){
+   alert("Please choose your picture first!");
+   return;
+  }
+  pieces=[0,1,2,3,4,5,6,7,8];
+  for(let i=8;i>0;i--){
+   let j=Math.floor(Math.random()*(i+1));
+   [pieces[i],pieces[j]]=[pieces[j],pieces[i]];
+  }
+  if(pieces.every((v,i)=>v===i)){
+   [pieces[0],pieces[1]]=[pieces[1],pieces[0]];
+  }
+  selected=null;
+  drawPuzzle();
+ };
+}
+
+function drawPuzzle(){
+ page(`
+ <div class="kicker">SOLVE THE MEMORY 🧩</div>
+ <h2>Put Us Back Together!</h2>
+ <p class="sub">Tap two pieces to swap their places.</p>
+ <div class="puzzle">
+ ${pieces.map((v,i)=>`
+ <div class="tile" data-i="${i}"
+ style="background-image:url('${photoURL}');
+ background-size:300% 300%;
+ background-position:${(v%3)*50}% ${Math.floor(v/3)*50}%">
+ </div>`).join("")}
+ </div>
+ <p>${pieces.filter((v,i)=>v===i).length}/9 pieces correct</p>
+ <button id="check">Check Puzzle</button>
+ `);
+
+ document.querySelectorAll(".tile").forEach(t=>{
+  t.onclick=()=>{
+   let i=Number(t.dataset.i);
+   if(selected===null){
+    selected=i;
+    t.classList.add("selected");
+   }else{
+    [pieces[selected],pieces[i]]=[pieces[i],pieces[selected]];
+    selected=null;
+    drawPuzzle();
+   }
+  };
+ });
+
+ document.getElementById("check").onclick=()=>{
+  if(pieces.every((v,i)=>v===i)){
+   confetti();
+   setTimeout(memoryPage,1000);
+  }else{
+   alert("Almost there! Keep trying! 💗");
+  }
+ };
+}
+
+// 4. MEMORIES
+function memoryPage(){
+ page(`
+ <div class="kicker">LEVEL 04 · OUR MEMORIES</div>
+ <div style="font-size:55px">📸🎞️</div>
+ <h2>Our Little Memory Museum</h2>
+ <p>Every picture has a story. Every video holds a little happiness.</p>
+
+ <label class="upload">＋ Add Pictures
+ <input id="photos" type="file" accept="image/*" multiple>
+ </label>
+
+ <label class="upload">＋ Add Videos
+ <input id="videos" type="file" accept="video/*" multiple>
+ </label>
+
+ <div class="gallery" id="gallery"></div>
+ <button id="continue">Continue ♡</button>
+ `);
+
+ const gallery=document.getElementById("gallery");
+
+ function addFiles(files){
+  [...files].forEach(f=>{
+   let url=URL.createObjectURL(f);
+   memories.push({url,type:f.type});
+   let el=document.createElement(f.type.startsWith("video")?"video":"img");
+   el.src=url;
+   if(el.tagName==="VIDEO"){
+    el.controls=true;
+    el.playsInline=true;
+   }
+   gallery.appendChild(el);
+  });
+ }
+
+ document.getElementById("photos").onchange=e=>addFiles(e.target.files);
+ document.getElementById("videos").onchange=e=>addFiles(e.target.files);
+ document.getElementById("continue").onclick=special;
+}
+
+// 5. SOMETHING SPECIAL
+function special(){
+ page(`
+ <div class="kicker">WAIT... SOMETHING SPECIAL!</div>
+ <div style="font-size:80px">🎁✨</div>
+ <h2>Do You Know What's Special Today?</h2>
+ <p>It's not just another ordinary day...</p>
+ <p>Someone very special was born today!</p>
+ <button id="reveal">Reveal the Surprise!</button>
+ `);
+
+ document.getElementById("reveal").onclick=birthday;
+}
+
+// 6. BIRTHDAY REVEAL
+function birthday(){
+ confetti();
+
+ page(`
+ <div class="kicker">THE BIG REVEAL</div>
+ <div style="font-size:90px">🎂🎈🎉</div>
+ <h1>HAPPY BIRTHDAY!</h1>
+ <h2>${BESTIE} 💗</h2>
+ <p>May your life always be full of happiness, laughter, success and beautiful surprises.</p>
+ <p>You deserve all the good things in this world!</p>
+ <button id="celebrate">Let's Celebrate! 🎉</button>
+ `);
+
+ document.getElementById("celebrate").onclick=letter;
+}
+
+// 7. LETTER
+function letter(){
+ page(`
+ <div class="kicker">LEVEL 07 · A LETTER FOR YOU</div>
+ <div style="font-size:55px">💌</div>
+ <h2>Dear Bestie...</h2>
+ <div class="letter">
+ I don't know how to explain how special you are to me.
+
+Thank you for every laugh, every silly conversation and every little memory we've made.
+
+Some people make ordinary days feel beautiful, and I am grateful to have you in my life.
+
+I hope we keep making countless memories together.
+
+May your smile never fade and may your life always be full of happiness.
+
+With lots of love,
+Your bestie 🎀
+ </div>
+ <button id="next">Next Surprise ♡</button>
+ `);
+ document.getElementById("next").onclick=reasons;
+}
+
+// 8. TEN REASONS
+const reasons=[
+ "Your beautiful heart 💗",
+ "Your crazy sense of humour 😂",
+ "Your random conversations",
+ "Your caring nature",
+ "Your cute little habits",
+ "Your honesty",
+ "The way you make me laugh",
+ "The memories we share",
+ "Your unique personality",
+ "Simply because you are YOU!"
+];
+
+function reasons(){
+ let opened=0;
+
+ page(`
+ <div class="kicker">LEVEL 08 · TEN LITTLE HEARTS</div>
+ <h2>10 Reasons You're Special</h2>
+ <p>Open every heart to discover a little reason!</p>
+ <div class="quiz" id="hearts">
+ ${reasons.map((r,i)=>`<button data-i="${i}">♡ Heart ${i+1}</button>`).join("")}
+ </div>
+ <p id="reasonText">Tap a heart! 💗</p>
+ <button id="next" disabled>Next Level</button>
+ `);
+
+ document.querySelectorAll("[data-i]").forEach(b=>{
+  b.onclick=()=>{
+   let i=Number(b.dataset.i);
+   b.textContent="♥ "+reasons[i];
+   b.disabled=true;
+   opened++;
+   document.getElementById("reasonText").textContent=reasons[i];
+   if(opened===10)document.getElementById("next").disabled=false;
+  };
+ });
+
+ document.getElementById("next").onclick=game;
+}
+
+// 9. THIS OR THAT
+const choices=[
+ ["Pizza 🍕","Burger 🍔"],
+ ["Shopping 🛍️","Travelling ✈️"],
+ ["Pictures 📸","Videos 🎥"],
+ ["Sleep 😴","Gossip ☕"],
+ ["Cute 🥹","Crazy 😂"]
+];
+
+function game(){
+ let i=0;
+
+ function ask(){
+  if(i===choices.length){
+   page(`
+   <h2>You're a Birthday Champion! 🏆</h2>
+   <p>I hope you enjoyed our little game! 😂💗</p>
+   <button id="next">Our Future Bucket List</button>
+   `);
+   document.getElementById("next").onclick=bucket;
+   return;
+  }
+
+  page(`
+   <div class="kicker">LEVEL 09 · THIS OR THAT</div>
+   <h2>Choose Your Favourite!</h2>
+   <p>Question ${i+1} of ${choices.length}</p>
+   <div class="quiz">
+   <button>${choices[i][0]}</button>
+   <button>${choices[i][1]}</button>
+   </div>
+  `);
+
+  document.querySelectorAll(".quiz button").forEach(b=>{
+   b.onclick=()=>{i++;ask()};
+  });
+ }
+ ask();
+}
+
+// 10. FUTURE BUCKET LIST
+function bucket(){
+ page(`
+ <div class="kicker">LEVEL 10 · OUR FUTURE</div>
+ <div style="font-size:50px">✨</div>
+ <h2>Our Future Bucket List</h2>
+ <div class="letter">
+ ♡ Have a proper bestie day out.
+
+♡ Take hundreds of pictures.
+
+♡ Make unforgettable memories.
+
+♡ Go on a little adventure.
+
+♡ Have endless gossip sessions.
+
+♡ Celebrate many more birthdays.
+
+♡ Make our dream moments come true.
+ </div>
+ <button id="next">A Little Prayer 🤍</button>
+ `);
+ document.getElementById("next").onclick=prayer;
+}
+
+// 11. PRAYER
+function prayer(){
+ page(`
+ <div class="kicker">LEVEL 11 · A LITTLE DUA</div>
+ <div style="font-size:55px">🤍🌙</div>
+ <h2>A Little Prayer For You</h2>
+ <div class="letter">
+ May Allah bless you with endless happiness, good health, success and peace.
+
+May every difficulty become easier for you.
+
+May your beautiful dreams come true.
+
+May Allah protect your smile and keep you surrounded by goodness.
+
+Ameen. 🤍
+ </div>
+ <button id="next">Our Final Memories</button>
+ `);
+ document.getElementById("next").onclick=wall;
+}
+
+// 12. MEMORY WALL
+function wall(){
+ page(`
+ <div class="kicker">LEVEL 12 · FOREVER FAVOURITES</div>
+ <h2>Our Little Memory Wall 📸</h2>
+ <p>Little moments, countless memories and a friendship worth celebrating.</p>
+ <div class="gallery" id="wall"></div>
+ <button id="next">One Last Surprise ✨</button>
+ `);
+
+ let g=document.getElementById("wall");
+
+ memories.forEach(m=>{
+  let el=document.createElement(m.type.startsWith("video")?"video":"img");
+  el.src=m.url;
+  if(el.tagName==="VIDEO"){
+   el.controls=true;
+   el.playsInline=true;
+  }
+  g.appendChild(el);
+ });
+
+ document.getElementById("next").onclick=finalPage;
+}
+
+// 13. FINAL SURPRISE
+function finalPage(){
+ confetti();
+
+ page(`
+ <div class="kicker">ONE LAST LITTLE SURPRISE</div>
+ <div style="font-size:75px">🌙✨🎀</div>
+ <h1>To Many More Memories!</h1>
+ <p>No matter how many birthdays pass, I hope we always find reasons to laugh, celebrate and make beautiful memories together.</p>
+ <h2>Stay Happy & Stay Blessed! 💗</h2>
+ <p>Happy Birthday once again, ${BESTIE}!</p>
+ <button id="again">Play Again ↻</button>
+ `);
+
+ document.getElementById("again").onclick=start;
+}
+
+// BACKGROUND MUSIC
+const song=document.getElementById("song");
+const musicButton=document.getElementById("musicButton");
+
+musicButton.onclick=()=>song.click();
+
+song.onchange=e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+
+ if(audio)audio.pause();
+
+ audio=new Audio(URL.createObjectURL(file));
+ audio.loop=true;
+ audio.volume=.45;
+
+ audio.play().then(()=>{
+  musicButton.textContent="♫ Pause Music";
+ }).catch(()=>{
+  musicButton.textContent="♫ Play Music";
+ });
+
+ musicButton.onclick=()=>{
+  if(audio.paused){
+   audio.play();
+   musicButton.textContent="♫ Pause Music";
+  }else{
+   audio.pause();
+   musicButton.textContent="♫ Play Music";
+  }
+ };
+};
+
+// START WEBSITE
+start();
+</script>
+</body>
+</html>
+
